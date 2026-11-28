@@ -1,9 +1,14 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { v2 as cloudinary } from 'cloudinary';
-import Profile from './models/Profile.js';
+import Profile from '../src/models/Profile.js';
 
-dotenv.config({ override: true });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../.env'), override: true });
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -24,10 +29,6 @@ async function fix() {
   if (profile.resumeUrl.includes('/image/upload/')) {
     console.log("Found /image/upload/ in URL. Re-uploading as raw...");
     
-    // Cloudinary might block GET request to the PDF if it's 401, but wait, 401 is only for browser?
-    // Let's try to just upload it as raw if we can fetch it, OR we can just instruct Cloudinary to rename/change resource_type?
-    // You cannot change resource_type of an existing asset directly.
-    // Let's try downloading it. If it fails due to 401, we might need to use fl_attachment in the URL to download it.
     let fetchUrl = profile.resumeUrl.replace('/image/upload/', '/image/upload/fl_attachment/');
     const res = await fetch(fetchUrl);
     
@@ -37,7 +38,6 @@ async function fix() {
     }
     
     const buffer = Buffer.from(await res.arrayBuffer());
-    
     console.log("Downloaded buffer length:", buffer.length);
     
     const uploadResult = await new Promise((resolve, reject) => {

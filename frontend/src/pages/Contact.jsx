@@ -12,6 +12,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { useProfile } from "../hooks/useProfile";
+import { contactApi } from "../services/api";
 
 const Contact = () => {
   const { profile } = useProfile();
@@ -24,21 +25,10 @@ const Contact = () => {
     setStatus("loading");
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        setStatus("success");
-        setFormData({ name: "", email: "", message: "" });
-        setTimeout(() => setStatus("idle"), 5000);
-      } else {
-        throw new Error("Failed to send message");
-      }
+      await contactApi.submit(formData);
+      setStatus("success");
+      setFormData({ name: "", email: "", message: "" });
+      setTimeout(() => setStatus("idle"), 5000);
     } catch (error) {
       console.error("Error submitting form:", error);
       setStatus("error");

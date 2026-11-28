@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { profileApi } from '../services/api';
 
 // Simple global cache to prevent multiple fetches across components
 let globalProfileCache = null;
@@ -16,8 +17,8 @@ export const useProfile = () => {
     }
 
     if (!fetchPromise) {
-      fetchPromise = fetch('https://rameshwar-portfolio-website.vercel.app/api/v1/profile')
-        .then(res => res.json())
+      fetchPromise = profileApi
+        .get()
         .then(data => {
           if (data.success) {
             globalProfileCache = data.data;
@@ -25,7 +26,7 @@ export const useProfile = () => {
           return globalProfileCache;
         })
         .catch(err => {
-          console.error("Failed to fetch profile", err);
+          console.error('Failed to fetch profile:', err);
           return null;
         });
     }

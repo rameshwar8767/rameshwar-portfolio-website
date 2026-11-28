@@ -1,0 +1,28 @@
+# ==========================================
+# Development Dockerfile - Backend (Express)
+# ==========================================
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install curl for container health checks
+RUN apk add --no-cache curl
+
+# Copy dependency manifests
+COPY package.json package-lock.json* ./
+
+# Install dependencies (including devDependencies for nodemon)
+RUN npm install
+
+# Copy application code
+COPY . .
+
+# Ensure uploads directory exists and is writable
+RUN mkdir -p /app/uploads && chown -R node:node /app
+
+USER node
+
+EXPOSE 5000
+
+# Start server with nodemon live reload
+CMD ["npm", "run", "dev"]

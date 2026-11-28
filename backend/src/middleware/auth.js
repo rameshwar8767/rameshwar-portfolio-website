@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { config } from '../config/env.js';
 
 export const protect = (req, res, next) => {
   let token;
@@ -9,15 +10,15 @@ export const protect = (req, res, next) => {
     token = req.headers.authorization.split(' ')[1];
   }
 
-  if (!token) {
-    return res.status(401).json({ error: 'Not authorized to access this route' });
+  if (!token || token === 'none') {
+    return res.status(401).json({ success: false, error: 'Not authorized to access this route' });
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, config.jwtSecret);
     req.admin = decoded;
     next();
   } catch (error) {
-    return res.status(401).json({ error: 'Not authorized to access this route' });
+    return res.status(401).json({ success: false, error: 'Invalid or expired authentication token' });
   }
 };

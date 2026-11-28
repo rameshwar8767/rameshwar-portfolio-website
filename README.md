@@ -1,146 +1,153 @@
-# Personal Portfolio Website
+# Production-Ready MERN Portfolio with Docker
 
-A modern, responsive, and full-stack personal portfolio website designed to showcase projects, skills, and professional experience. Built with the MERN stack (MongoDB, Express, React, Node.js) and styled with Tailwind CSS, featuring smooth animations using Framer Motion.
+A production-grade, containerized full-stack personal portfolio and content management system built with the MERN stack (MongoDB, Express 5, React 19, Node.js 20) and styled with Tailwind CSS v4 and Framer Motion animations.
 
-## 🚀 Features
+Designed following modern DevOps and Cloud-Native software engineering best practices, ready for Docker, Docker Compose, and Kubernetes deployment.
 
-- **Modern UI/UX**: Sleek design with Tailwind CSS and responsive layout for all devices.
-- **Interactive Animations**: Engaging transitions and animations powered by Framer Motion.
-- **Full-Stack Architecture**: Separate frontend and backend directories for scalable development.
-- **Secure Authentication**: JWT-based authentication with bcrypt password hashing.
-- **Media Management**: Cloudinary integration for robust image storage and delivery.
-- **Contact Form**: Integrated with EmailJS for seamless messaging.
-- **SEO Optimized**: Fast performance with Vite and React.
+---
+
+## 🚀 Key Highlights & Enhancements
+
+- **Containerized Architecture**: Production and development Docker configurations for both Frontend (Nginx Alpine) and Backend (Node 20 Alpine).
+- **Graceful Shutdown & Health Probes**: Native `/health` (liveness) and `/ready` (MongoDB readiness) endpoints for container orchestration.
+- **Centralized API Architecture**: Unified HTTP client (`api.js`) with automatic header injection, credential management, and consistent domain services.
+- **Enhanced Security**:
+  - Helmet for security HTTP response headers.
+  - Rate limiting (200 req/15min) against brute force and DDoS.
+  - Strict CORS origin whitelisting.
+  - JWT authentication stored in HTTP-only cookies with bearer token fallback.
+  - Centralized error handler with production stack trace suppression.
+- **Cloud Media Uploads**: Centralized Cloudinary service for profile pictures, resume documents, and certificate files.
+- **Monorepo Scripts**: Root `package.json` for streamlined development, test execution, and Docker workflows.
+- **Automated CI/CD**: GitHub Actions workflow verifying backend tests, frontend builds, and Docker image builds.
+
+---
 
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **Framework**: React 19 + Vite
-- **Styling**: Tailwind CSS v4
-- **Animations**: Framer Motion
-- **Icons**: Lucide React & React Icons
-- **Routing**: React Router DOM
-- **Utilities**: EmailJS for contact forms
+- **Framework:** React 19 + Vite 7
+- **Styling:** Tailwind CSS v4
+- **Animations:** Framer Motion
+- **Icons:** Lucide React & React Icons
+- **Routing:** React Router DOM v7
+- **Production Server:** Nginx 1.27 Alpine
 
 ### Backend
-- **Runtime**: Node.js
-- **Framework**: Express.js
-- **Database**: MongoDB with Mongoose
-- **Authentication**: JSON Web Tokens (JWT) & bcryptjs
-- **File Uploads**: Multer & Cloudinary
-- **Security**: CORS, Environment Variables (`dotenv`)
+- **Runtime:** Node.js 20+ (ES Modules)
+- **Framework:** Express 5.2.1
+- **Database:** MongoDB via Mongoose 9.10.4
+- **Authentication:** JWT & bcryptjs
+- **File Management:** Multer & Cloudinary v2
+- **Testing:** Node.js native test runner (`node --test`)
+
+---
 
 ## 📂 Project Structure
 
 ```text
-Portfolio/
-├── backend/                # Express backend application
-│   ├── middleware/         # Custom Express middleware
-│   ├── models/             # Mongoose schemas
-│   ├── routes/             # API endpoints
-│   ├── utils/              # Helper functions
-│   ├── uploads/            # Temporary local file uploads
-│   └── server.js           # Backend entry point
-├── frontend/               # React frontend application
-│   ├── src/                # React components, pages, and assets
-│   ├── public/             # Static public assets
-│   ├── index.html          # HTML entry point
-│   └── vite.config.js      # Vite configuration
-├── .gitignore              # Git ignore rules
-└── README.md               # Project documentation
+portfolio/
+├── frontend/
+│   ├── public/                 # Static public assets (resume, certs, icons)
+│   ├── src/
+│   │   ├── assets/             # Component image assets
+│   │   ├── components/         # Reusable UI & Layout components
+│   │   ├── contexts/           # AuthContext & ThemeContext
+│   │   ├── hooks/              # Custom React hooks (useProfile)
+│   │   ├── pages/              # Public pages & Admin management pages
+│   │   ├── services/           # Centralized API service layer (api.js)
+│   │   ├── App.jsx             # Main router & page transitions
+│   │   └── main.jsx            # React root mount
+│   ├── .env.example            # Documented frontend environment template
+│   ├── Dockerfile              # Multi-stage production container (Vite -> Nginx)
+│   ├── Dockerfile.dev          # Development container with hot-reloading
+│   ├── nginx.conf              # Production Nginx config (SPA routing, gzip, security headers)
+│   ├── package.json
+│   └── vite.config.js          # Vite configuration with chunk splitting & polling
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/             # Environment validation & DB connection manager
+│   │   ├── controllers/        # Business logic & DB operations
+│   │   ├── middleware/         # Auth, centralized error handling, Multer upload
+│   │   ├── models/             # Mongoose schemas (8 models)
+│   │   ├── routes/             # Modular API routes
+│   │   ├── services/           # Shared services (Cloudinary service)
+│   │   ├── utils/              # Helper utilities (seedAdmin.js)
+│   │   ├── app.js              # Express app setup (exported for testing)
+│   │   └── server.js           # Server bootstrap with graceful shutdown
+│   ├── tests/                  # Integration tests (health.test.js)
+│   ├── .env.example            # Documented backend environment template
+│   ├── Dockerfile              # Multi-stage production container (minimal Node Alpine)
+│   ├── Dockerfile.dev          # Development container with nodemon live reload
+│   ├── package.json
+│   └── server.js               # Backward-compatible entry point for Vercel/legacy tooling
+│
+├── docs/                       # Technical & DevOps Documentation
+│   ├── architecture.md         # Full system architecture & data flow
+│   ├── development.md          # Local development guide
+│   ├── docker.md               # Docker & Kubernetes guide
+│   ├── environment-variables.md# Environment variables specification
+│   ├── security.md             # Security architecture & hardening
+│   └── troubleshooting.md      # Common issues & operational remedies
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # GitHub Actions CI workflow
+├── .dockerignore               # Optimized Docker context ignore rules
+├── .editorconfig               # Consistent editor whitespace & line breaks
+├── .prettierrc.json            # Code formatting rules
+├── docker-compose.yml          # Root compose entry point
+├── docker-compose.dev.yml      # Development Compose (frontend, backend, mongo)
+├── docker-compose.prod.yml     # Production Compose (Nginx, Node, isolated Mongo, limits)
+├── package.json                # Root monorepo workspace orchestration
+└── README.md
 ```
 
-## ⚙️ Getting Started
+---
 
-Follow these steps to set up the project locally.
+## ⚙️ Quick Start
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
-- [MongoDB](https://www.mongodb.com/) (Local instance or MongoDB Atlas cluster)
-- [Cloudinary Account](https://cloudinary.com/) for image uploads
-
-### 1. Clone the repository
+### 1. Using Docker (Recommended)
 
 ```bash
-git clone <your-repository-url>
-cd Portfolio
+# Start full development stack (Frontend + Backend + MongoDB)
+docker compose -f docker-compose.dev.yml up --build
+
+# Open your browser:
+# Frontend: http://localhost:5173
+# Backend:  http://localhost:5000
+# Health:   http://localhost:5000/health
 ```
 
-### 2. Backend Setup
-
-Open a terminal and navigate to the backend directory:
+### 2. Bare-Metal Development (Without Docker)
 
 ```bash
-cd backend
-npm install
+# 1. Install dependencies
+npm run dev:backend # in terminal 1
+npm run dev:frontend # in terminal 2
+
+# 2. Run backend test suite
+npm run test:backend
+
+# 3. Seed initial admin user
+npm run seed:backend
 ```
 
-Create a `.env` file in the `backend/` directory with the following variables:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret_key
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
-
-Start the backend development server:
+### 3. Running Production Containers
 
 ```bash
-npm run dev
+docker compose -f docker-compose.prod.yml up --build -d
 ```
 
-### 3. Frontend Setup
+---
 
-Open a new terminal and navigate to the frontend directory:
+## 📖 Detailed Documentation
 
-```bash
-cd frontend
-npm install
-```
-
-Start the frontend development server:
-
-```bash
-npm run dev
-```
-
-### 4. Access the Application
-
-- **Frontend**: http://localhost:5173 (Default Vite port)
-- **Backend API**: http://localhost:5000 (Default Express port)
-
-## ☁️ Deployment (Vercel)
-
-This project is configured to be deployed easily on Vercel. 
-
-### Deploying the Frontend
-
-Since this is a monorepo, you need to specify the `frontend` folder when deploying to Vercel:
-
-1. Push your code to a GitHub repository.
-2. Log in to [Vercel](https://vercel.com/) and click **Add New** > **Project**.
-3. Import your GitHub repository.
-4. In the **Configure Project** section:
-   - **Framework Preset**: Vite
-   - **Root Directory**: Select `frontend` from the dropdown.
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-5. Add any necessary environment variables for your frontend (e.g., `VITE_API_URL` pointing to your hosted backend).
-6. Click **Deploy**. Vercel will use the `vercel.json` file already included in the `frontend` folder to handle SPA routing correctly.
-
-### Deploying the Backend
-
-*Note: Express backends are typically hosted on platforms like **Render**, **Railway**, or **Heroku**.* 
-
-If you strictly want to host the Express backend on **Vercel** as well, you'll need to configure it as Vercel Serverless Functions:
-1. Create a `vercel.json` inside the `backend` directory.
-2. Update your `server.js` to export the Express app (`module.exports = app;`) instead of calling `app.listen()`.
-3. Create a separate Vercel project for the `backend` folder following the same steps as the frontend.
-
-## 📜 License
-
-This project is open-source and available under the [MIT License](LICENSE).
+For in-depth operational and architectural details, refer to the `docs/` folder:
+- [Architecture Guide](file:///docs/architecture.md)
+- [Development Guide](file:///docs/development.md)
+- [Docker & Kubernetes Guide](file:///docs/docker.md)
+- [Environment Variables](file:///docs/environment-variables.md)
+- [Security & Hardening](file:///docs/security.md)
+- [Troubleshooting Guide](file:///docs/troubleshooting.md)

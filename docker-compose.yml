@@ -1,0 +1,6 @@
+# Default Docker Compose configuration (Development Workflow)
+# To run development: docker compose up -d
+# To run production:  docker compose -f docker-compose.prod.yml up -d --build
+
+include:
+  - path: ./docker-compose.dev.yml
