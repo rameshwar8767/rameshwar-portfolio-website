@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Briefcase, Calendar, MapPin, Code2 } from "lucide-react";
 import LoadingSpinner from "../components/LoadingSpinner";
+import { experienceApi } from "../services/api";
 
 const Experience = () => {
   const [experienceData, setExperienceData] = useState([]);
@@ -10,8 +11,7 @@ const Experience = () => {
   useEffect(() => {
     const fetchExperience = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/experience`);
-        const data = await response.json();
+        const data = await experienceApi.getAll();
         if (data.success) {
           setExperienceData(data.data);
         }

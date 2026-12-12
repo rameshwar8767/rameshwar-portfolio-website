@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Code, Monitor, Server, Cloud, CheckCircle2, Settings, Terminal, Database, Layers } from "lucide-react";
 import LoadingSpinner from "../components/LoadingSpinner";
+import { skillsApi } from "../services/api";
 
 // Helper function to pick an icon based on category name
 const getCategoryIcon = (categoryName) => {
@@ -31,8 +32,7 @@ const Skills = () => {
   useEffect(() => {
     const fetchSkills = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/skills`);
-        const data = await response.json();
+        const data = await skillsApi.getAll();
         if (data.success) {
           setSkills(data.data);
         }

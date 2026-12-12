@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
 import { config } from './config/env.js';
+import { connectDB, getDBStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 // Route imports
@@ -26,25 +27,13 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// ==========================================
-// SECURITY MIDDLEWARES
-// ==========================================
-// 1. Secure HTTP headers
-app.use(helmet({
-  crossOriginResourcePolicy: false // Allow images/assets across origins
-}));
+// Trust reverse proxy headers (Vercel / Nginx) for rate limiting and protocol detection
+app.set('trust proxy', 1);
 
-// 2. Rate Limiting to prevent brute-force & DDoS attacks
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 200, // Limit each IP to 200 requests per 15 minutes
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many requests from this IP, please try again after 15 minutes.' }
-});
-app.use('/api', apiLimiter);
-
-// 3. CORS Configuration
+// ==========================================
+// SECURITY & CORS MIDDLEWARES
+// ==========================================
+// 1. CORS Configuration (registered first so preflight, 429s, and errors always include CORS headers)
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
@@ -52,13 +41,15 @@ const allowedOrigins = [
   config.frontendUrl
 ].filter(Boolean);
 
+const localOriginRegex = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 app.use(cors({
   origin: function (origin, callback) {
     if (
       !origin ||
       allowedOrigins.includes(origin) ||
       origin.endsWith('.vercel.app') ||
-      origin.includes('localhost')
+      localOriginRegex.test(origin)
     ) {
       callback(null, true);
     } else {
@@ -67,6 +58,21 @@ app.use(cors({
   },
   credentials: true
 }));
+
+// 2. Secure HTTP headers
+app.use(helmet({
+  crossOriginResourcePolicy: false // Allow images/assets across origins
+}));
+
+// 3. Rate Limiting to prevent brute-force & DDoS attacks
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200, // Limit each IP to 200 requests per 15 minutes
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many requests from this IP, please try again after 15 minutes.' }
+});
+app.use('/api', apiLimiter);
 
 // ==========================================
 // STANDARD MIDDLEWARE
@@ -97,6 +103,26 @@ app.get('/', (req, res) => {
 // ==========================================
 // API ROUTES
 // ==========================================
+// On serverless cold starts, ensure MongoDB connection completes before API handlers run
+if (process.env.VERCEL) {
+  app.use('/api', async (req, res, next) => {
+    try {
+      if (!getDBStatus().connected) {
+        await connectDB();
+      }
+      if (!getDBStatus().connected) {
+        return res.status(503).json({
+          success: false,
+          error: 'Database connection unavailable. Please check MONGODB_URI and network access.'
+        });
+      }
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+}
+
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/projects', projectsRoutes);
 app.use('/api/v1/experience', experienceRoutes);

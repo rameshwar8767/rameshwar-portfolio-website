@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Rocket } from "lucide-react";
 import ProjectCard from "../components/ProjectCard";
+import { projectsApi } from "../services/api";
 
 const Projects = () => {
   const [projects, setProjects] = useState([]);
@@ -12,8 +13,7 @@ const Projects = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/projects`);
-        const data = await res.json();
+        const data = await projectsApi.getAll();
         if (data.success) {
           setProjects(data.data);
         }

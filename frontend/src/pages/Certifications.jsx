@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Award, ExternalLink, Calendar, ShieldCheck } from "lucide-react";
+import { certificationsApi } from "../services/api";
 
 const Certifications = () => {
   const [certifications, setCertifications] = useState([]);
@@ -9,8 +10,7 @@ const Certifications = () => {
   useEffect(() => {
     const fetchCertifications = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/certifications`);
-        const data = await res.json();
+        const data = await certificationsApi.getAll();
         if (data.success) {
           setCertifications(data.data);
         }

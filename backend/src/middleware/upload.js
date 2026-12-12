@@ -1,16 +1,31 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ensure local uploads directory exists
-const uploadsDir = path.resolve(__dirname, '../../uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
+// Use /tmp on Vercel serverless (read-only /var/task), local uploads dir otherwise
+const defaultUploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'uploads')
+  : path.resolve(__dirname, '../../uploads');
+
+const ensureUploadsDir = () => {
+  try {
+    if (!fs.existsSync(defaultUploadsDir)) {
+      fs.mkdirSync(defaultUploadsDir, { recursive: true });
+    }
+    return defaultUploadsDir;
+  } catch {
+    const tmpUploadsDir = path.join(os.tmpdir(), 'uploads');
+    if (!fs.existsSync(tmpUploadsDir)) {
+      fs.mkdirSync(tmpUploadsDir, { recursive: true });
+    }
+    return tmpUploadsDir;
+  }
+};
 
 // 1. Memory Storage (for direct Cloudinary upload)
 const memoryStorage = multer.memoryStorage();
@@ -42,7 +57,7 @@ export const memoryUpload = multer({
 // 2. Disk Storage (for local fallback upload)
 const diskStorage = multer.diskStorage({
   destination(req, file, cb) {
-    cb(null, uploadsDir);
+    cb(null, ensureUploadsDir());
   },
   filename(req, file, cb) {
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1E9)}`;

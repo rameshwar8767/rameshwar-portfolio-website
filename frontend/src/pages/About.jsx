@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { GraduationCap, Award, MapPin, Sparkles, ArrowRight, Github, Linkedin, FileText } from "lucide-react";
 import LoadingSpinner from "../components/LoadingSpinner";
+import { profileApi, educationApi } from "../services/api";
 
 const About = () => {
   const [profile, setProfile] = useState(null);
@@ -11,13 +12,10 @@ const About = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [profileRes, eduRes] = await Promise.all([
-          fetch(`${import.meta.env.VITE_API_URL}/api/v1/profile`),
-          fetch(`${import.meta.env.VITE_API_URL}/api/v1/education`)
+        const [profileData, eduData] = await Promise.all([
+          profileApi.get(),
+          educationApi.getAll()
         ]);
-        
-        const profileData = await profileRes.json();
-        const eduData = await eduRes.json();
 
         if (profileData.success) setProfile(profileData.data);
         if (eduData.success) setEducation(eduData.data);

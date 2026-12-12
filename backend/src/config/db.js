@@ -2,11 +2,16 @@ import mongoose from 'mongoose';
 import { config } from './env.js';
 
 let isConnected = false;
+let connectionPromise = null;
 
 export const connectDB = async () => {
-  if (isConnected) {
-    console.log('MongoDB already connected.');
+  if (isConnected || mongoose.connection.readyState === 1) {
+    isConnected = true;
     return;
+  }
+
+  if (connectionPromise) {
+    return connectionPromise;
   }
 
   if (!config.mongoUri) {
@@ -14,20 +19,26 @@ export const connectDB = async () => {
     return;
   }
 
-  try {
-    const conn = await mongoose.connect(config.mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-    });
+  connectionPromise = (async () => {
+    try {
+      const conn = await mongoose.connect(config.mongoUri, {
+        serverSelectionTimeoutMS: 5000,
+      });
 
-    isConnected = conn.connection.readyState === 1;
-    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`❌ MongoDB connection error: ${error.message}`);
-    // In production container, throw error so container orchestrator knows and retries/fails healthcheck
-    if (config.isProduction) {
-      throw error;
+      isConnected = conn.connection.readyState === 1;
+      console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+    } catch (error) {
+      console.error(`❌ MongoDB connection error: ${error.message}`);
+      // In non-serverless production containers, throw so orchestrator knows and restarts
+      if (config.isProduction && !process.env.VERCEL) {
+        throw error;
+      }
+    } finally {
+      connectionPromise = null;
     }
-  }
+  })();
+
+  return connectionPromise;
 };
 
 mongoose.connection.on('disconnected', () => {

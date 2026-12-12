@@ -41,7 +41,7 @@ export const validateEnv = () => {
 
   if (missing.length > 0) {
     console.error(`❌ Critical environment variables missing: ${missing.join(', ')}`);
-    if (config.isProduction) {
+    if (config.isProduction && !process.env.VERCEL) {
       process.exit(1);
     }
   }
