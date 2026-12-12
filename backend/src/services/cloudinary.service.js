@@ -18,6 +18,9 @@ export const configureCloudinary = () => {
 export const uploadToCloudinary = (buffer, mimetype, folder = 'portfolio', customResourceType = null) => {
   return new Promise((resolve, reject) => {
     configureCloudinary();
+    if (!isConfigured) {
+      return reject(new Error('Cloudinary is not configured. Check CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.'));
+    }
 
     let resource_type = customResourceType || 'auto';
     if (!customResourceType) {

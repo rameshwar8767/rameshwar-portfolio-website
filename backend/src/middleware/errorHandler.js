@@ -1,10 +1,8 @@
 import { config } from '../config/env.js';
 
 export const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode !== 200 ? res.statusCode : 500;
-  if (err.name === 'ValidationError') {
-    statusCode = 400;
-  } else if (err.name === 'CastError') {
+  let statusCode = err.statusCode || (res.statusCode !== 200 ? res.statusCode : 500);
+  if (err.name === 'ValidationError' || err.name === 'CastError' || err.name === 'MulterError') {
     statusCode = 400;
   } else if (err.code === 11000) {
     statusCode = 409;

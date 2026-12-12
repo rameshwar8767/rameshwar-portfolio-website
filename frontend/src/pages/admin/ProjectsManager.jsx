@@ -85,7 +85,7 @@ const ProjectsManager = () => {
     submitData.append('order', formData.order);
 
     if (file) {
-      submitData.append('imageFile', file);
+      submitData.append('image', file);
     }
 
     const url = currentId ? `${import.meta.env.VITE_API_URL}/api/v1/projects/${currentId}` : `${import.meta.env.VITE_API_URL}/api/v1/projects`;

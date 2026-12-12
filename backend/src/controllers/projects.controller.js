@@ -37,8 +37,9 @@ export const createProject = async (req, res, next) => {
       }
     }
 
-    if (req.file) {
-      const uploadResult = await uploadToCloudinary(req.file.buffer, req.file.mimetype, 'portfolio/projects');
+    const uploadedFile = req.file || req.files?.image?.[0] || req.files?.imageFile?.[0];
+    if (uploadedFile) {
+      const uploadResult = await uploadToCloudinary(uploadedFile.buffer, uploadedFile.mimetype, 'portfolio/projects');
       projectData.imageUrl = uploadResult.secure_url;
       projectData.imagePublicId = uploadResult.public_id;
     }
@@ -67,8 +68,9 @@ export const updateProject = async (req, res, next) => {
       }
     }
 
-    if (req.file) {
-      const uploadResult = await uploadToCloudinary(req.file.buffer, req.file.mimetype, 'portfolio/projects');
+    const uploadedFile = req.file || req.files?.image?.[0] || req.files?.imageFile?.[0];
+    if (uploadedFile) {
+      const uploadResult = await uploadToCloudinary(uploadedFile.buffer, uploadedFile.mimetype, 'portfolio/projects');
       updateData.imageUrl = uploadResult.secure_url;
       updateData.imagePublicId = uploadResult.public_id;
 
