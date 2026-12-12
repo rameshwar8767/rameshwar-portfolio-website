@@ -5,7 +5,7 @@ let isConnected = false;
 let connectionPromise = null;
 
 export const connectDB = async () => {
-  if (isConnected || mongoose.connection.readyState === 1) {
+  if (mongoose.connection.readyState === 1) {
     isConnected = true;
     return;
   }
@@ -22,12 +22,15 @@ export const connectDB = async () => {
   connectionPromise = (async () => {
     try {
       const conn = await mongoose.connect(config.mongoUri, {
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 15000,
+        connectTimeoutMS: 15000,
+        socketTimeoutMS: 45000,
       });
 
       isConnected = conn.connection.readyState === 1;
       console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
     } catch (error) {
+      isConnected = false;
       console.error(`❌ MongoDB connection error: ${error.message}`);
       // In non-serverless production containers, throw so orchestrator knows and restarts
       if (config.isProduction && !process.env.VERCEL) {

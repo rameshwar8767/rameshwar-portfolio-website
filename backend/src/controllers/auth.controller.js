@@ -16,7 +16,8 @@ export const login = async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Email and password are required' });
     }
 
-    const admin = await Admin.findOne({ email });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const admin = await Admin.findOne({ email: normalizedEmail });
 
     if (admin && (await admin.comparePassword(password))) {
       const token = generateToken(admin._id);
@@ -24,7 +25,7 @@ export const login = async (req, res, next) => {
       res.cookie('token', token, {
         httpOnly: true,
         secure: config.cookieSecure,
-        sameSite: 'strict',
+        sameSite: config.cookieSecure ? 'none' : 'lax',
         maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
       });
 
@@ -48,6 +49,8 @@ export const logout = (req, res) => {
   res.cookie('token', 'none', {
     expires: new Date(Date.now() + 10 * 1000),
     httpOnly: true,
+    secure: config.cookieSecure,
+    sameSite: config.cookieSecure ? 'none' : 'lax',
   });
 
   res.status(200).json({ success: true, data: {} });
